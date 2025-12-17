@@ -66,36 +66,62 @@ radios.forEach(radio => {
 });
 
 function saveGift() {
-  let inputs = document.querySelectorAll('input');
-  let message = document.querySelector('textarea').value;
+  // حفظ الموسيقى زي الصورة
+const musicInput = document.getElementById('musicFile');
 
-  let from = inputs[0].value;
-  let to = inputs[1].value;
-  let data = inputs[6].value;
-  
-  localStorage.setItem('from', from);
-  localStorage.setItem('to', to);
-  localStorage.setItem('message', message);
-  localStorage.setItem('date', data);
-  
-  inputs[7].addEventListener('change', () => {
-    const file = inputs[7].files[0];
+musicInput.addEventListener('change', () => {
+    const file = musicInput.files[0]; // الملف الفعلي
+    if (!file) return;
+
     const reader = new FileReader();
     reader.onload = () => {
-        localStorage.setItem('music', reader.result); // Base64 string
+        // تخزين الموسيقى في localStorage
+        localStorage.setItem('music', reader.result);
+        console.log('Music saved in localStorage:', file.name);
     };
-    reader.readAsDataURL(file);
-  });
+    reader.readAsDataURL(file); // يحول الملف لBase64
+});
 
+// حفظ صورة الهديه المختارة
+const radios = document.querySelectorAll('input[name="gift"]');
+radios.forEach(radio => {
+    radio.addEventListener('change', function() {
+        if (this.checked) {
+            const img = this.closest('.card').querySelector('img');
+            const src = img.src;
+            localStorage.setItem('selectedGiftSrc', src);
+            console.log('Saved src:', src);
+        }
+    });
+});
 
-  // هنا، أضف كود عشان تحفظ src للراديو المختار حالياً (لو مش محفوظ بالفعل)
-  const selectedRadio = document.querySelector('input[name="gift"]:checked');
-  if (selectedRadio) {
-      const img = selectedRadio.closest('.card').querySelector('img');
-      const src = img.src;
-      localStorage.setItem('selectedGiftSrc', src);
-      console.log('Saved src in saveGift:', src);
-  }
+// حفظ باقي البيانات عند الضغط على الزر
+function saveGift() {
+    const inputs = document.querySelectorAll('input');
+    const message = document.querySelector('textarea').value;
+
+    const from = inputs[0].value;
+    const to = inputs[1].value;
+    const date = inputs[6].value;
+
+    localStorage.setItem('from', from);
+    localStorage.setItem('to', to);
+    localStorage.setItem('message', message);
+    localStorage.setItem('date', date);
+
+    // الصورة مختارة
+    const selectedRadio = document.querySelector('input[name="gift"]:checked');
+    if (selectedRadio) {
+        const img = selectedRadio.closest('.card').querySelector('img');
+        const src = img.src;
+        localStorage.setItem('selectedGiftSrc', src);
+        console.log('Saved src in saveGift:', src);
+    }
+
+    // الموسيقى مختارة
+
+}
+  saveGift();
   
   return true; // عشان الفورم يقدر يتبعت
 }
